@@ -10,12 +10,17 @@
 // last 3 (mimosa, tonka, opoponax) would force abbreviations or 90%+ length.
 import * as fs from "node:fs";
 
+// The bounty only accepts entries between 1 and 280 characters long.
+const GATE_MIN = 1;
+const GATE_MAX = 280;
+
 const entry =
   "15ml jojoba, 4 bergamot, 3 sweet orange, 2 mandarin, 1 orange blossom, 3 Turkish rose, 2 jasmine, 2 ylang ylang, 2 patchouli, 1 white musk, 1 vanilla, 1 vetiver, all in drops. Rest 14 days, shake daily. Patch-test; no sun on skin.";
 
-// The bounty only accepts entries between 1 and 280 characters long.
-if (entry.length < 1 || entry.length > 280) {
-  throw new Error(`entry is ${entry.length} chars, outside the 1-280 gate`);
+if (entry.length < GATE_MIN || entry.length > GATE_MAX) {
+  throw new Error(
+    `entry is ${entry.length} chars, outside the ${GATE_MIN}-${GATE_MAX} gate`,
+  );
 }
 
 // A stray space at either end would look sloppy, so refuse it outright.
@@ -26,6 +31,11 @@ if (entry !== entry.trim()) {
 // One short text only: no newline characters anywhere in the entry.
 if (entry.includes("\n")) {
   throw new Error("entry must be a single text, no newlines");
+}
+
+// A clean recipe has no doubled spaces hiding in it either.
+if (entry.includes("  ")) {
+  throw new Error("entry has doubled spaces");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
